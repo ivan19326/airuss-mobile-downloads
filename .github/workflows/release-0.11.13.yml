@@ -1,0 +1,25 @@
+name: Publish AIRUSS Mobile 0.11.13
+on:
+  push:
+    tags:
+      - v0.11.13
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release APK with Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify APK SHA256 and publish signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=AIRUSS-Mobile-v0.11.13.apk
+          test -f "$asset"
+          echo '916CC3730FE362B541095AAEAF1FADF1BFC2164B46D3009AFA2E225759283B3B  AIRUSS-Mobile-v0.11.13.apk' | sha256sum --check
+          printf '%s\n' 'AIRUSS Mobile 0.11.13' '' 'Improved incoming call responsiveness: check calls before contacts synchronization.' 'Lock-screen screen now distinguishes audio from video calls.' 'Preserves Jitsi audio/video calling, friends and accounts.' 'Temporary background call support requires Android to allow AIRUSS to run. No push delivery yet; after force-stop or deep sleep an incoming call may be missed.' 'Install over existing AIRUSS without uninstalling.' > release-notes.txt
+          gh release create v0.11.13 "$asset" --verify-tag --title 'AIRUSS Mobile v0.11.13' --notes-file release-notes.txt --latest

@@ -1,0 +1,24 @@
+name: Publish AIRUSS Mobile 0.11.23
+on:
+  push:
+    tags:
+      - v0.11.23
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out signed APK via Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify and publish signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=AIRUSS-Mobile-v0.11.23.apk
+          echo "CFD613A173C7CE7D5FEAA54137CDBAA403813C7E08F0618163BCCC087B78691A  $asset" | sha256sum --check
+          printf '%s\n' 'AIRUSS Mobile 0.11.23' '' 'Private chats on the home screen with file attachments (up to 5 MB).' 'Push alerts for new messages and files, unread counters and direct chat opening.' 'Preserves AIRUSS accounts and Jitsi audio/video calling.' 'Tested on Samsung A25 and Realme. Install over existing AIRUSS without uninstalling.' > release-notes.txt
+          gh release create v0.11.23 "$asset" --verify-tag --title "AIRUSS Mobile v0.11.23" --notes-file release-notes.txt --latest

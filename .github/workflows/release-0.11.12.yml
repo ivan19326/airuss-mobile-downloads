@@ -1,0 +1,25 @@
+name: Publish AIRUSS Mobile 0.11.12
+on:
+  push:
+    tags:
+      - v0.11.12
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release files including Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify signed APK and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=AIRUSS-Mobile-v0.11.12.apk
+          test -f "$asset"
+          echo 'B58ACBC6724E358338A2BAF208BE7187745693F6BE93F2F6CB24E44ECBDA9356  AIRUSS-Mobile-v0.11.12.apk' | sha256sum --check
+          printf '%s\n' 'AIRUSS Mobile 0.11.12' '' 'Audio calling and video calling through embedded Jitsi.' 'Fixes stale update notifications.' 'Signed update over the previous AIRUSS installation; do not uninstall the app.' > release-notes.txt
+          gh release create v0.11.12 "$asset" --verify-tag --title 'AIRUSS Mobile v0.11.12' --notes-file release-notes.txt --latest

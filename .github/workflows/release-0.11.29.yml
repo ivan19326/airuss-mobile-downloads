@@ -1,0 +1,24 @@
+name: Publish AIRUSS Mobile 0.11.29
+on:
+  push:
+    tags:
+      - v0.11.29
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out signed APK via Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify and publish signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          asset=AIRUSS-Mobile-v0.11.29.apk
+          echo "36bf1f4f76f257d30e26bed74083fe91adb921a100d00dbe6e6db65b02a70415  $asset" | sha256sum --check
+          printf '%s\n' 'AIRUSS Mobile 0.11.29 — public beta' '' 'In-chat voice playback, recording timer and cancellation, upload progress, message timestamps.' 'Install over existing AIRUSS Mobile (ru.airuss.mobile.beta); do not uninstall or clear app data.' 'In-place upgrade and playback controls checked on Samsung A25 and Realme. Actual speaker audibility and slow-network behavior have not been independently verified. Call-history endpoint added separately; authenticated end-to-end history test remains pending.' > release-notes.txt
+          gh release create v0.11.29 "$asset" --verify-tag --title "AIRUSS Mobile v0.11.29" --notes-file release-notes.txt --latest
